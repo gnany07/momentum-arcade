@@ -32,7 +32,7 @@
 
 1. **A Calm Zen Sanctuary**: Real-time adaptive greeting, minimalist digital clock, curated developer & life quotes, and dynamic scenic mountain wallpapers.
 2. **Procedural Lo-Fi Soundscape Engine**: 4 ambient generative soundscapes synthesized entirely via the native **Web Audio API**—zero audio files downloaded, zero bandwidth consumed, 100% offline.
-3. **Integrated Arcade Lounge (10 Classic Games)**: 10 instant retro games engineered in pure JavaScript and HTML5 Canvas running at a silky 60 FPS.
+3. **Integrated Arcade Lounge (16 Classic & Daily Puzzle Games)**: 16 instant retro and daily puzzle games engineered in pure JavaScript and HTML5 Canvas running at a silky 60 FPS.
 4. **Celebratory Victory & Confetti Engine**: Custom particle physics confetti bursts, trophy fanfare, and stat breakdown modals that completely replace clunky browser `alert()` popups.
 
 ---
@@ -48,8 +48,8 @@ An aesthetic sanctuary featuring live clock, date, inspiring developer quotes, w
 
 <br/>
 
-### 2. Retro Arcade Lounge (10 Built-In Games)
-A responsive glassmorphic arcade cabinet containing 10 instant games with difficulty selectors, live high scores, and persistent state storage.
+### 2. Retro Arcade Lounge (16 Built-In Games)
+A responsive glassmorphic arcade cabinet containing 16 instant games with difficulty selectors, 2-player modes, live high scores, and persistent state storage.
 
 <div align="center">
   <img src="assets/preview_arcade_lounge.png" alt="Arcade Lounge with 10 Classic Games" width="92%" />
@@ -66,8 +66,8 @@ No more blocking browser `alert()` windows! Every win triggers a custom physics-
 
 <br/>
 
-### 4. 10-in-1 Retro Suite Lineup
-Engineered with pure Canvas and CSS grid—no external game engines, no heavy runtime libraries.
+### 4. 16-in-1 Retro & Puzzle Suite Lineup
+Engineered with pure Canvas, SVG, and CSS grid—no external game engines, no heavy runtime libraries.
 
 <div align="center">
   <img src="assets/preview_games_grid.png" alt="Wordle, Space Invaders, 2048, and Cyber Bird Previews" width="92%" />
@@ -89,27 +89,33 @@ Built with obsession for performance, clean architecture, and lightweight code:
   - Bullet-proof state transitions preventing canvas wipe freeze conditions.
 - **💾 Local-First Persistence**:
   - Unified `window.ScoreStorage` abstraction wrapping `chrome.storage.local` with automatic fallback to `localStorage`.
-- **📦 Ultra-Lightweight Bundle**:
-  - Entire extension zip is **under 75 KB** total! Loads in under 20ms.
+- **📦 Lightweight Offline Bundle**:
+  - Entire extension zip with 16 games, 10k-word dictionaries, and Natural Earth cartography is **~655 KB** total and runs 100% offline!
 
-> 📐 **Full Architectural Topology**: Check out [ARCHITECTURE.md](ARCHITECTURE.md) for detailed Mermaid system diagrams and independent state-machine diagrams for each of the 10 games.
+> 📐 **Full Architectural Topology**: Check out [ARCHITECTURE.md](ARCHITECTURE.md) for detailed Mermaid system diagrams and independent state-machine diagrams for each of the 16 games.
 
 ---
 
-## 🕹️ 10 Classic Games Included
+## 🕹️ 16 Classic & Daily Puzzle Games Included
 
 | # | Game | Description | Technical Highlights |
 |:---:|:---|:---|:---|
 | 1 | 🐍 **Snake** | Classic slither gameplay with food eating and high score | Dynamic grid collision, variable speed ramp |
 | 2 | 🔢 **Sudoku** | Grid with Easy, Medium, Hard modes and validator | Backtracking solver, cell focus, on-screen numpad |
-| 3 | 🔤 **Wordle** | 6-try 5-letter word game with letter hints & streak | Color-coded keyboard cache, dictionary validator |
-| 4 | 🧱 **Tetris** | Tetromino stacking, line clears, rotation & soft drop | Matrix rotation, line-clear scoring, ceiling check |
-| 5 | 🏓 **Block Breaker** | Neon brick buster with 3 levels and bounce angles | Angle clamping, multi-hit silver bricks, sparks |
-| 6 | 🔢 **2048** | Slide and merge tiles to build the legendary 2048 tile | Transpose matrix slides, auto gridlock detector |
-| 7 | 🐦 **Cyber Bird** | Flap through neon pipes with responsive physics | Circle-to-box AABB collision, velocity gravity |
-| 8 | 💣 **Minesweeper** | Clear minefields in 9x9 (Easy) or 12x12 (Hard) grids | Recursive flood-fill zero reveal, flag mode |
-| 9 | 🏓 **Cyber Pong** | Fast-paced retro paddle duel against smart AI | Predictive AI paddle positioning, ball speed ramp |
-| 10 | 👾 **Space Invaders** | Defend planet against descending alien armadas | 3 progressive waves, laser collision, starfield |
+| 3 | 🔤 **Wordle** | 5/6/7-letter modes (10k dicts), Oxford definitions & 2P Dual Tournament | 5-min turn timer, live valid match counter, 5-game 2P duel |
+| 4 | 🟨 **Connections** | Group 16 words into 4 color-coded categories of 4 | 4 difficulty tiers, "One away" detector, pair hints |
+| 5 | 🕵️ **Codenames Duet** | 5x5 tactical word association with AI or 2P Human Spymaster | Semantic AI clues, 2P Show/Hide Key Map & clue lock |
+| 6 | 🧮 **Nerdle** | 8-character math equation deduction in 6 tries | Order-of-operations parser, two-pass tile evaluation |
+| 7 | 🧶 **Strands** | 6x8 topological word search with Theme Words & Gold Spangram | 48-cell Hamiltonian coverage, SVG path chaining |
+| 8 | 🎯 **Contexto** | Guess the secret word ranked #1 to #10,000 by semantic similarity | Semantic cluster neighborhoods & lexical rank heuristic |
+| 9 | 🌍 **Worldle** | Guess Country or World City from Satellite/Physical Atlas maps | Natural Earth 50m SVG, 360° Radar HUD, pan/zoom, dossier |
+| 10 | 🧱 **Tetris** | Tetromino stacking, line clears, rotation & soft drop | Matrix rotation, line-clear scoring, ceiling check |
+| 11 | 🏓 **Block Breaker** | Neon brick buster with 3 levels and bounce angles | Angle clamping, multi-hit silver bricks, sparks |
+| 12 | 🔢 **2048** | Slide and merge tiles to build the legendary 2048 tile | Transpose matrix slides, auto gridlock detector |
+| 13 | 🐦 **Cyber Bird** | Flap through neon pipes with responsive physics | Circle-to-box AABB collision, velocity gravity |
+| 14 | 💣 **Minesweeper** | Clear minefields in 9x9 (Easy) or 12x12 (Hard) grids | Recursive flood-fill zero reveal, flag mode |
+| 15 | 🏓 **Cyber Pong** | Fast-paced retro paddle duel against smart AI | Predictive AI paddle positioning, ball speed ramp |
+| 16 | 👾 **Space Invaders** | Defend planet against descending alien armadas | 3 progressive waves, laser collision, starfield |
 
 ---
 
@@ -120,7 +126,13 @@ Built with obsession for performance, clean architecture, and lightweight code:
 | **Block Breaker** | ◄ ► or `A`/`D` to Move, `Space`/`W` to Launch, `P` to Pause | Move mouse over canvas to steer paddle, Click to launch |
 | **Snake** | Arrow Keys or `W`/`A`/`S`/`D` to Slither | Start button |
 | **Sudoku** | Arrow Keys to navigate, `1`–`9` to enter number, `Backspace` to clear | Click cell to select, Click on-screen numpad (1–9, ⌫) |
-| **Wordle** | Type letters on physical keyboard, `Enter` to submit, `Backspace` to delete | Click onscreen virtual keyboard keys |
+| **Wordle** | Type letters on physical keyboard, `Enter` to submit, `Backspace` to delete | Onscreen virtual keyboard, 5/6/7-letter & Solo/2P Dual toggles |
+| **Connections** | Click 4 related words | Select 4 tiles, Submit, Shuffle, Deselect, or Hint |
+| **Codenames Duet** | Type 1-word clue in 2P Spymaster mode (`Enter` to lock) | Click 5x5 agent cards, Toggle AI / 2P Spymaster & Key Map |
+| **Nerdle** | Numbers `0`–`9`, `+`, `-`, `*`, `/`, `=`, `Enter`, `Backspace` | Onscreen math keypad & Clue button |
+| **Strands** | Click adjacent letters to chain path | Click adjacent cells (8 directions), Submit Word, Clear, or Hint |
+| **Contexto** | Type any word and press `Enter` | Guess button, Hint button, or Reveal button |
+| **Worldle** | Type country/city (`Enter`), Hotkeys: `S` (Layer), `Z` (Zoom), `N` (Neighbors) | Autocomplete dropdown, Pan/Zoom map controls, Tiered Clue chips |
 | **Tetris** | ◄ ► to Move, ▲ or `Space` to Rotate, ▼ for Soft Drop, `P` to Pause | Start and Pause buttons |
 | **2048** | Arrow Keys or `W`/`A`/`S`/`D` to slide tiles | Start and Reset buttons |
 | **Cyber Bird** | `Space` or ▲ to Flap | Click / Tap anywhere on canvas to flap |
@@ -170,7 +182,7 @@ npm run pack
 
 This generates:
 ```
-dist/momentum-arcade-v1.1.0.zip
+dist/momentum-arcade-v1.2.1.zip
 ```
 Directly upload this file to the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). For complete store listing assets and privacy questionnaire answers, see [STORE_GUIDE.md](STORE_GUIDE.md).
 

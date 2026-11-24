@@ -32,11 +32,17 @@ flowchart TD
         ScoreStorage["ScoreStorage Adapter"]
     end
 
-    subgraph GameEngines ["🎮 10-in-1 Arcade Games"]
+    subgraph GameEngines ["🎮 16-in-1 Arcade Games"]
         BB["Block Breaker (60 FPS Canvas)"]
         SN["Snake (Grid Canvas)"]
         SD["Sudoku (Canvas + Solver)"]
-        WD["Wordle (DOM Matrix)"]
+        WD["Wordle (5/6/7-Letter + 2P Dual Tournament)"]
+        CN["Connections (4x4 Category Matrix)"]
+        CD["Codenames Duet (AI & 2P Spymaster)"]
+        ND["Nerdle (8-Char Math Equation)"]
+        ST["Strands (6x8 Topological Word Search)"]
+        CX["Contexto (Semantic Similarity Ranking)"]
+        WL["Worldle (Satellite/Physical Atlas + Radar HUD)"]
         TT["Tetris (60 FPS Canvas)"]
         G2["2048 (DOM Grid)"]
         CB["Cyber Bird (Physics Canvas)"]
@@ -72,7 +78,7 @@ flowchart TD
 | **Manifest V3 Least Privilege** | 🟢 **PASS** | Only `"permissions": ["storage"]` requested. Zero sensitive permissions (`tabs`, `webRequest`, `cookies`). |
 | **Remote Script Injections** | 🟢 **PASS** | All scripts, styles, and fonts are 100% packaged locally. Zero CDN dependencies. |
 | **Offline Execution** | 🟢 **PASS** | `offline_enabled: true` declared; procedural audio and games function without internet. |
-| **Distribution Zip Hygiene** | 🟢 **PASS** | 22 extension files strictly bundled. Developer files, `node_modules`, and `.git` excluded (70 KB total). |
+| **Distribution Zip Hygiene** | 🟢 **PASS** | 25 extension files strictly bundled. Developer files, `node_modules`, and `.git` excluded (~655 KB total). |
 
 ---
 
@@ -173,47 +179,55 @@ flowchart TD
 
 ---
 
-### 3. 🔤 Wordle Architecture
+### 3. 🔤 Wordle Architecture (Solo & 2-Player Dual Tournament)
 
 ```mermaid
 flowchart TD
-    subgraph Inputs ["Inputs"]
+    subgraph Inputs ["Inputs & Configuration"]
         PhysKey["Physical Keyboard (A-Z, Enter, Backspace)"]
         VirtKey["On-Screen QWERTY Virtual Keyboard"]
+        LenSelect["Word Length: 5 (6 tries) | 6 (8 tries) | 7 (10 tries)"]
+        ModeSelect["Game Mode: Solo | 2P Dual Tournament (5 Games)"]
+        ClueBtn["Positional Letter Clue Generator"]
     end
 
-    subgraph State ["Wordle State (wordle.js)"]
-        TargetWord["Target Word (Random 5-Letter Selection)"]
-        Guesses["Guesses Matrix: max 6 attempts"]
-        CurrentGuess["Current String Buffer"]
-        Streak["Played & Current Streak Stats"]
+    subgraph State ["Wordle State (wordle.js + wordle_words.js)"]
+        Dict["10,000-Word Frequency Dictionaries & Oxford Definitions"]
+        TargetWord["Target Secret Word & Meaning"]
+        Guesses["Guesses Matrix & Current String Buffer"]
+        Timer["5:00 Countdown Turn Timer"]
+        TourneyState["Dual Tournament State (P1/P2 Names, Round 1–5, Scores)"]
     end
 
-    subgraph Validation ["Two-Pass Verification Algorithm"]
+    subgraph Validation ["Two-Pass Verification & Live Filter"]
+        DictCheck{"In 10k Dictionary?"}
         Pass1["Pass 1: Exact Matches (Green / Correct)"]
         Pass2["Pass 2: Partial Matches (Yellow / Present) vs Absent (Gray)"]
-        KeyMap["Sync Virtual Keypad Colors"]
+        ValidCounter["Compute Remaining Valid Dictionary Matches"]
+        KeyMap["Sync On-Screen Virtual Keypad Colors"]
     end
 
-    subgraph Outcomes ["Outcomes"]
+    subgraph Outcomes ["Outcomes & Definitions"]
         RowRender["DOM Letter Cells Row Update"]
-        WinCheck{"Guess === Target?"}
-        LossCheck{"Guesses.length === 6?"}
-        WinModal["celebrateWin({ title: 'SPLENDID!', Word, Tries, Streak })"]
-        LossModal["showGameOverModal({ Word Missed, Reveal Secret })"]
+        MeaningCard["Render Oxford Dictionary Definition Card"]
+        Intermission["2P Hand-Off Intermission & Round Summary"]
+        WinModal["celebrateWin (Solo Victory / Tournament Champion)"]
+        LossModal["showGameOverModal (Word Missed / Time Expired)"]
     end
 
-    PhysKey --> CurrentGuess
-    VirtKey --> CurrentGuess
-    CurrentGuess --> RowRender
+    LenSelect --> State
+    ModeSelect --> TourneyState
+    PhysKey --> Guesses
+    VirtKey --> Guesses
+    ClueBtn --> RowRender
+    Guesses --> RowRender
 
-    CurrentGuess -- Enter Pressed --> Validation
-    Validation --> KeyMap
-    KeyMap --> WinCheck
-
-    WinCheck -- Yes --> WinModal
-    WinCheck -- No --> LossCheck
-    LossCheck -- Yes --> LossModal
+    Guesses -- Enter Pressed --> DictCheck
+    DictCheck -- Valid --> Pass1 --> Pass2 --> ValidCounter --> KeyMap
+    KeyMap --> MeaningCard
+    MeaningCard -- Solo Mode --> WinModal
+    MeaningCard -- Solo Loss --> LossModal
+    MeaningCard -- Dual Mode --> Intermission --> WinModal
 ```
 
 ---
@@ -532,4 +546,251 @@ flowchart TD
     AlienLaser --> HitPlayer
     HitPlayer -- Lives <= 0 --> DefenseBreach
     Descent -- Alien Y >= Player Y --> DefenseBreach
+```
+
+---
+
+### 11. 🟨 Connections Architecture
+
+```mermaid
+flowchart TD
+    subgraph Inputs ["Player Interactions"]
+        TileClick["Select / Deselect Word Tile (Max 4)"]
+        SubmitBtn["Submit Group Button"]
+        ShuffleBtn["Shuffle Remaining Tiles"]
+        HintBtn["Reveal Category Pair Hint"]
+    end
+
+    subgraph State ["Connections State (connections.js)"]
+        PuzzleBank["Curated 16-Word / 4-Tier Category Puzzles"]
+        Selected["Selected Words Set (size 0–4)"]
+        Solved["Solved Categories (Tiers 0–3: Yellow, Green, Blue, Purple)"]
+        Mistakes["Mistakes Remaining (4 Dots)"]
+    end
+
+    subgraph Evaluator ["Category Verification Engine"]
+        DupCheck{"Duplicate Guess?"}
+        MatchCheck{"All 4 in Same Tier?"}
+        OneAwayCheck{"3 of 4 in Same Tier?"}
+    end
+
+    subgraph Outcomes ["UI & Feedback"]
+        SolveBanner["Collapse 4 Tiles into Colored Category Banner"]
+        ToastOneAway["showToast('One away...!', '🤏')"]
+        WinModal["celebrateWin({ 'CONNECTIONS SOLVED!', Mistakes, Streak })"]
+        LossModal["Auto-Reveal Remaining Categories ➔ showGameOverModal"]
+    end
+
+    TileClick --> Selected
+    ShuffleBtn --> State
+    HintBtn --> Selected
+    SubmitBtn --> DupCheck
+    DupCheck -- No --> MatchCheck
+    MatchCheck -- Yes --> SolveBanner --> WinModal
+    MatchCheck -- No --> OneAwayCheck
+    OneAwayCheck -- 3 Match --> ToastOneAway --> Mistakes
+    OneAwayCheck -- <3 Match --> Mistakes
+    Mistakes -- 0 Left --> LossModal
+```
+
+---
+
+### 12. 🕵️ Codenames Duet Architecture (AI & 2-Player Spymaster)
+
+```mermaid
+flowchart TD
+    subgraph Modes ["Mode & Turn Controls"]
+        ModeToggle["Mode: 🤖 AI Spymaster | 👥 2P Single-Screen Spymaster"]
+        KeyMapBtn["👁️ Show/Hide Key Map (2P Spymaster Only)"]
+        ClueForm["2P Clue Input (1-Word Clue + Target Count + Lock)"]
+        CardClick["Field Operative Card Selection (5x5 Grid)"]
+        EndTurnBtn["End Turn / Next Clue Button"]
+    end
+
+    subgraph State ["Tactical Grid State (codenames.js)"]
+        Board["25 Word Cards: 9 Green Agents, 3 Black Assassins, 13 Bystanders"]
+        ClueEngine["Semantic Cluster AI Clue Generator / Locked Human Clue"]
+        Tokens["9 Time Tokens (Turns Remaining)"]
+        Found["Green Agents Found (0 / 9)"]
+    end
+
+    subgraph Resolution ["Card Identity Check"]
+        RoleCheck{"Revealed Card Role?"}
+    end
+
+    subgraph Outcomes ["Mission Outcomes"]
+        GreenHit["Agent Contacted: Found++ (Continue Turn)"]
+        BystanderHit["Innocent Bystander: Turn Ends, Tokens--"]
+        AssassinHit["Black Assassin Contacted: Instant Mission Failure"]
+        WinModal["celebrateWin({ 'MISSION ACCOMPLISHED!', 9/9 Agents })"]
+        LossModal["Reveal Full Key Map ➔ showGameOverModal"]
+    end
+
+    ModeToggle --> State
+    KeyMapBtn --> Board
+    ClueForm --> ClueEngine
+    CardClick --> RoleCheck
+
+    RoleCheck -- Green Agent --> GreenHit --> WinModal
+    RoleCheck -- Bystander --> BystanderHit --> LossModal
+    RoleCheck -- Assassin --> AssassinHit --> LossModal
+    EndTurnBtn --> Tokens --> ClueEngine
+```
+
+---
+
+### 13. 🧮 Nerdle Architecture
+
+```mermaid
+flowchart TD
+    subgraph Inputs ["Inputs"]
+        Keys["Keyboard & On-Screen Math Keypad (0–9, +, -, *, /, =, Enter)"]
+        ClueBtn["Positional Character Clue Button"]
+    end
+
+    subgraph State ["Equation State (nerdle.js)"]
+        TargetEq["Target 8-Character Equation (e.g., 15*3+2=47)"]
+        Guesses["6x8 Grid Attempt Matrix"]
+        Buffer["Current 8-Char Input Buffer"]
+    end
+
+    subgraph MathValidator ["Order-of-Operations Parser & Evaluator"]
+        FormatCheck{"Contains '=' & Valid Syntax?"}
+        EvalLHS["Deterministic Precedence Parser (* and / before + and -)"]
+        TruthCheck{"LHS Value === RHS Value?"}
+        TwoPass["Two-Pass Tile Coloring (Exact Green, Present Gold, Absent Gray)"]
+    end
+
+    subgraph Outcomes ["Outcomes"]
+        GridUpdate["Update Row Tiles & Keypad State"]
+        ToastErr["showToast('Equation does not compute!', '⚠️')"]
+        WinModal["celebrateWin({ 'EQUATION SOLVED!', Equation, Tries, Streak })"]
+        LossModal["showGameOverModal (Reveal Target Equation)"]
+    end
+
+    Keys --> Buffer
+    ClueBtn --> GridUpdate
+    Buffer -- Enter --> FormatCheck
+    FormatCheck -- Valid --> EvalLHS --> TruthCheck
+    TruthCheck -- False --> ToastErr
+    TruthCheck -- True --> TwoPass --> GridUpdate
+    GridUpdate -- Solved --> WinModal
+    GridUpdate -- 6 Tries Used --> LossModal
+```
+
+---
+
+### 14. 🧶 Strands Architecture
+
+```mermaid
+flowchart TD
+    subgraph Inputs ["Grid Path Selection"]
+        CellClick["Click / Chain Adjacent Letters (8-Directional)"]
+        SubmitWord["Submit Selected Path"]
+        HintBtn["Highlight Next Theme Word Path"]
+    end
+
+    subgraph State ["Topological Board State (strands.js)"]
+        Grid48["8x6 Letter Grid (48 Cells Partitioned)"]
+        ThemeWords["Blue Theme Words + 1 Gold Spangram"]
+        ActivePath["Ordered Coordinate Chain [(r, c), ...]"]
+        FoundSet["Discovered Words Set"]
+    end
+
+    subgraph PathEngine ["Adjacency & Partition Validator"]
+        AdjCheck{"Chebyshev Distance === 1 & Not Visited?"}
+        TruncateCheck{"Clicked Earlier Cell in Path?"}
+        WordMatch{"Matches Unfound Theme Word or Spangram?"}
+    end
+
+    subgraph Outcomes ["Visual Rendering & Completion"]
+        SVGConnector["Render SVG Path Lines & Node Highlights"]
+        LockTheme["Lock Cells in Blue (Theme) or Gold (Spangram)"]
+        WinModal["celebrateWin({ 'STRANDS UNRAVELED!', Theme, Spangram })"]
+    end
+
+    CellClick --> AdjCheck
+    AdjCheck -- Yes --> ActivePath --> SVGConnector
+    CellClick --> TruncateCheck -- Backtrack --> ActivePath
+    HintBtn --> SVGConnector
+    SubmitWord --> WordMatch
+    WordMatch -- Match --> LockTheme --> FoundSet
+    FoundSet -- All 48 Cells Solved --> WinModal
+```
+
+---
+
+### 15. 🎯 Contexto Architecture
+
+```mermaid
+flowchart TD
+    subgraph Inputs ["Word Input"]
+        TextInput["Word Input Box + Enter / Guess Button"]
+        HintBtn["💡 Hint (Inject Closest Unfound Rank Tier)"]
+        GiveUpBtn["🏳️ Reveal Secret Word"]
+    end
+
+    subgraph SemanticEngine ["Semantic Ranking Engine (contexto.js)"]
+        SecretWord["Secret Target Word (Rank #1)"]
+        ClusterRanks["Curated Semantic Neighborhoods (Ranks #1–#40)"]
+        HeuristicHash["Deterministic Lexical & Phonetic Distance Ranker (#41–#10,000)"]
+        History["Sorted Guess List (Ascending by Rank)"]
+    end
+
+    subgraph Outcomes ["Visual Progress Bars & Modals"]
+        RankBar["Render Color-Coded Progress Row (Green #1–300, Gold #301–1500)"]
+        WinModal["celebrateWin({ 'CONTEXTO SOLVED!', Secret, TotalGuesses })"]
+        RevealModal["showGameOverModal (Secret Word Revealed)"]
+    end
+
+    TextInput --> SemanticEngine
+    HintBtn --> SemanticEngine
+    SemanticEngine --> History --> RankBar
+    RankBar -- Rank === #1 --> WinModal
+    GiveUpBtn --> RevealModal
+```
+
+---
+
+### 16. 🌍 Worldle Architecture (Satellite/Physical Atlas & Radar HUD)
+
+```mermaid
+flowchart TD
+    subgraph Controls ["Cartographic & Mode Controls"]
+        ModeSwitch["Mode: 🌍 Countries (240+) | 🏙️ World Cities"]
+        LayerSwitch["Map Layer: 🛰️ High-Res Satellite | 🗺️ Physical Relief Atlas | 📐 Vector Silhouette"]
+        MapToggles["Toggles: 🌐 Neighbor Borders | ⭐ Capital Pin | km/mi | 🧭 North-Up Rotation"]
+        PanZoom["Interactive Map Pan & Zoom (1x–5x) + Hotkeys (S, Z, N)"]
+        IntelChips["Tiered Clues: Hemisphere (-75) | Borders (-150) | Continent (-250) | Capital (-350)"]
+        SearchInput["Autocomplete Country / City Search & Guess"]
+    end
+
+    subgraph GeoEngine ["Geodesic & Cartographic Engine (worldle.js)"]
+        NaturalEarth["Natural Earth 50m Multi-Layer SVG Polygons, Rivers, Lakes & Bathymetry"]
+        SatTiles["True-Color Satellite Viewport & SVG Clip-Path Masking"]
+        Haversine["Haversine Great-Circle Distance (km / miles) & Proximity %"]
+        BearingCalc["Initial Geodesic Compass Bearing (0°–360° & 8-Wind Arrows)"]
+        ScoreEngine["1,000-Pt Round Potential minus Tiered Clue Deductions"]
+    end
+
+    subgraph HUD ["Tactical HUD & Outcomes"]
+        RadarHUD["360° Navigational Compass Radar HUD with Plotted Guess Blips"]
+        Dossier["📜 Geographic Intel Dossier (Subregion, Coordinates, Scale Bar, Factoids)"]
+        GuessList["Telemetry Guess Rows (Distance, Direction Arrow, Proximity Bar)"]
+        WinModal["celebrateWin({ 'TARGET LOCATED!', Points, Distance: 0 km, Streak })"]
+        LossModal["showGameOverModal (Reveal Country/City & Dossier)"]
+    end
+
+    ModeSwitch --> GeoEngine
+    LayerSwitch --> SatTiles
+    LayerSwitch --> NaturalEarth
+    MapToggles --> NaturalEarth
+    PanZoom --> GeoEngine
+    IntelChips --> ScoreEngine
+
+    SearchInput --> Haversine --> BearingCalc
+    BearingCalc --> RadarHUD
+    BearingCalc --> GuessList
+    GuessList -- Distance === 0 --> Dossier --> WinModal
+    GuessList -- 6 Guesses Used --> Dossier --> LossModal
 ```

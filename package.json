@@ -1,7 +1,7 @@
 {
   "name": "momentum-arcade",
-  "version": "1.1.0",
-  "description": "A beautiful new tab dashboard with Lo-Fi ambient music, clock, quotes, and 10 classic arcade games.",
+  "version": "1.2.1",
+  "description": "A beautiful new tab dashboard with Lo-Fi ambient music, clock, quotes, and 16 classic arcade & daily puzzle games.",
   "scripts": {
     "assets": "node generate_github_assets.js",
     "icons": "node generate_icons.js",

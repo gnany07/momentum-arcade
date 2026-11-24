@@ -11,7 +11,7 @@ This document provides a step-by-step checklist to publish **Momentum Arcade** t
    - Pay the one-time $5 Google registration fee.
 2. **Built Extension Package**:
    - Run `npm run pack` (or `node pack.js`).
-   - The generated zip will be located at `dist/momentum-arcade-v1.0.0.zip`.
+   - The generated zip will be located at `dist/momentum-arcade-v1.2.1.zip`.
 
 ---
 
@@ -33,28 +33,34 @@ All visual assets are pre-generated and ready in the `store_assets/` and `icons/
 
 ### Step 1: Upload the Package
 1. Go to the [Chrome Developer Dashboard](https://chrome.google.com/webstore/devconsole).
-2. Click **"New Item"** (top right).
-3. Drag and drop `dist/momentum-arcade-v1.1.0.zip` or click "Browse files".
+2. Select **Momentum Arcade - New Tab Dashboard & Lo-Fi** (or click **"New Item"**).
+3. Drag and drop `dist/momentum-arcade-v1.2.1.zip` or click "Browse files".
 4. Chrome will validate `manifest.json`.
 
 ---
 
 ### Step 2: Store Listing Information
 
-- **Product Name**: `Momentum Arcade - New Tab with 10 Games & Lo-Fi`
+- **Product Name**: `Momentum Arcade - New Tab Dashboard & Lo-Fi`
 - **Summary Description** (under 132 characters):
-  > *A beautiful new tab dashboard with Lo-Fi ambient music, quotes, and 10 classic games: Snake, Sudoku, Wordle, Tetris, 2048 & more.*
+  > *A calm New Tab dashboard featuring a live digital clock, daily quotes, ambient Lo-Fi radio, and mini-games.*
 - **Detailed Description**:
   Copy the description below:
   ```markdown
-  Transform your new tab into an aesthetic, productive oasis featuring procedural Lo-Fi ambient music, digital clock, inspirational quotes, and 10 classic arcade games!
+  Transform your new tab into an aesthetic, productive oasis featuring procedural Lo-Fi ambient music, digital clock, inspirational quotes, and 16 classic arcade & daily puzzle games!
 
   FEATURES:
   - Procedural Lo-Fi Ambient Player: 4 relaxing soundscapes (Chill Lo-Fi Chords & Beats, Night Rain, Vinyl Warmth, and 432Hz Focus). 100% offline, zero bandwidth.
-  - 10 Built-In Mini Games:
+  - 16 Built-In Mini Games:
+    • Wordle: 5, 6, and 7-letter modes (10,000-word dictionaries), 5-min timer, Oxford word definitions, and 2-Player 5-Game Dual Tournament mode!
+    • Worldle: Guess Countries or World Cities with High-Res Satellite imagery, Natural Earth Physical Atlas maps, 360° Compass Radar HUD, pan/zoom, and Geographic Intel Dossier.
+    • Connections: Group 16 words into 4 color-coded categories.
+    • Codenames Duet: 5x5 tactical word association with AI Spymaster or 2-Player Single-Screen Spymaster mode.
+    • Nerdle: 8-character math equation deduction in 6 tries.
+    • Strands: 6x8 topological word search with Theme Words and Gold Spangram.
+    • Contexto: Semantic word similarity ranking (#1 to #10,000).
     • Snake: Classic slither with score tracking.
     • Sudoku: Easy, Medium, and Hard puzzles with on-screen numpad.
-    • Wordle: 5-letter word puzzle with full virtual keyboard and streaks.
     • Tetris: Block stacking with soft drop and rotation.
     • Block Breaker: Brick-breaker with mouse tracking and 3 progressive levels.
     • 2048: Slide and merge numbers to reach 2048.
