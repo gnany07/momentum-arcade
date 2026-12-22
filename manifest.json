@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Momentum Arcade - New Tab Dashboard & Lo-Fi",
-  "version": "1.2.1",
-  "description": "A calm New Tab dashboard featuring a live digital clock, daily quotes, ambient Lo-Fi radio, and mini-games.",
+  "version": "2.1.0",
+  "description": "A calm New Tab dashboard with live clock, quotes, ambient Lo-Fi radio, and a 26-game Mind & Arcade Lounge with search & categories.",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },

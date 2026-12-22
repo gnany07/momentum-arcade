@@ -76,19 +76,24 @@
                 <button id="openArcadeBtn" class="arcade-launch-btn">
                     <span class="btn-icon">🎮</span>
                     <span class="btn-text">Open Arcade Lounge</span>
-                    <span class="btn-badge">16 Games</span>
+                    <span class="btn-badge">26 Games</span>
                 </button>
+                <div id="zenQuickPlayStrip" class="zen-quick-strip"></div>
             </div>
         </main>
 
-        <!-- Arcade Hub (Modern Tabbed Game Station with 16 Games) -->
+        <!-- Arcade Hub (Modern Discovery Library + 26-Game Station) -->
         <section class="arcade-hub hidden" id="arcadeHub" aria-label="Arcade Games">
             <!-- Arcade Bar Header -->
             <div class="arcade-header">
                 <div class="arcade-brand">
-                    <span class="arcade-logo-icon">🕹️</span>
-                    <span class="arcade-title">Arcade Lounge</span>
-                    <span class="arcade-games-count">16 Games</span>
+                    <button id="backToLibraryBtn" class="arcade-back-btn hidden" title="Back to Game Library (Esc)">
+                        <span>← All Games</span>
+                    </button>
+                    <span class="arcade-logo-icon" id="arcadeBrandIcon">🕹️</span>
+                    <span class="arcade-title" id="arcadeHeaderTitle">Arcade Lounge</span>
+                    <span class="arcade-games-count" id="arcadeHeaderBadge">26 Games</span>
+                    <button id="activeGameFavBtn" class="arcade-fav-btn hidden" title="Toggle Favorite">☆</button>
                 </div>
                 <div class="arcade-compact-clock" id="compactClock">12:00</div>
                 <div class="arcade-header-actions">
@@ -97,85 +102,58 @@
                         <span id="arcadeSoundText">Sound: ON</span>
                     </button>
                     <button id="closeArcadeBtn" class="arcade-close-btn" title="Close Arcade & Return to Zen">
-                        <span>✕ Close Arcade</span>
+                        <span>✕ Zen Mode</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Game Tabs Navigation (16 Games) -->
-            <nav class="game-tabs" id="gameTabs" role="tablist">
-                <button class="game-tab active" data-game="snake" role="tab">
-                    <span class="tab-icon">🐍</span>
-                    <span class="tab-name">Snake</span>
-                </button>
-                <button class="game-tab" data-game="sudoku" role="tab">
-                    <span class="tab-icon">🔢</span>
-                    <span class="tab-name">Sudoku</span>
-                </button>
-                <button class="game-tab" data-game="wordle" role="tab">
-                    <span class="tab-icon">🔤</span>
-                    <span class="tab-name">Wordle</span>
-                </button>
-                <button class="game-tab" data-game="connections" role="tab">
-                    <span class="tab-icon">🟨</span>
-                    <span class="tab-name">Connections</span>
-                </button>
-                <button class="game-tab" data-game="codenames" role="tab">
-                    <span class="tab-icon">🕵️</span>
-                    <span class="tab-name">Codenames Duet</span>
-                </button>
-                <button class="game-tab" data-game="nerdle" role="tab">
-                    <span class="tab-icon">🧮</span>
-                    <span class="tab-name">Nerdle</span>
-                </button>
-                <button class="game-tab" data-game="strands" role="tab">
-                    <span class="tab-icon">🧶</span>
-                    <span class="tab-name">Strands</span>
-                </button>
-                <button class="game-tab" data-game="contexto" role="tab">
-                    <span class="tab-icon">🎯</span>
-                    <span class="tab-name">Contexto</span>
-                </button>
-                <button class="game-tab" data-game="worldle" role="tab">
-                    <span class="tab-icon">🌍</span>
-                    <span class="tab-name">Worldle</span>
-                </button>
-                <button class="game-tab" data-game="tetris" role="tab">
-                    <span class="tab-icon">🧱</span>
-                    <span class="tab-name">Tetris</span>
-                </button>
-                <button class="game-tab" data-game="blockbreaker" role="tab">
-                    <span class="tab-icon">🏓</span>
-                    <span class="tab-name">Block Breaker</span>
-                </button>
-                <button class="game-tab" data-game="2048" role="tab">
-                    <span class="tab-icon">🔢</span>
-                    <span class="tab-name">2048</span>
-                </button>
-                <button class="game-tab" data-game="flappy" role="tab">
-                    <span class="tab-icon">🐦</span>
-                    <span class="tab-name">Cyber Bird</span>
-                </button>
-                <button class="game-tab" data-game="minesweeper" role="tab">
-                    <span class="tab-icon">💣</span>
-                    <span class="tab-name">Minesweeper</span>
-                </button>
-                <button class="game-tab" data-game="pong" role="tab">
-                    <span class="tab-icon">🏓</span>
-                    <span class="tab-name">Cyber Pong</span>
-                </button>
-                <button class="game-tab" data-game="invaders" role="tab">
-                    <span class="tab-icon">👾</span>
-                    <span class="tab-name">Space Invaders</span>
-                </button>
-            </nav>
+            <!-- Discovery Library View (Search, Categories, Recents, Favorites & Game Cards) -->
+            <div id="arcadeLibraryView" class="arcade-library-view">
+                <div class="library-toolbar">
+                    <div class="library-search-box">
+                        <span class="library-search-icon">🔍</span>
+                        <input type="text" id="gameSearchInput" class="library-search-input" placeholder="Search 26 games by name, skill, or tag (e.g. logic, math, ai, word)... [Press /]" autocomplete="off" />
+                        <button id="clearGameSearchBtn" class="library-search-clear hidden" title="Clear search">✕</button>
+                    </div>
+                    <button id="surpriseMeBtn" class="btn btn-accent surprise-btn" title="Launch a random game from the current filter">
+                        <span>🎲 Surprise Me</span>
+                    </button>
+                </div>
 
-            <!-- Games Viewport: Only the active cabinet is shown -->
-            <div class="games-viewport">
+                <!-- Category Filter Pills -->
+                <div id="categoryFilterBar" class="category-filter-bar" role="tablist" aria-label="Game Categories"></div>
+
+                <!-- Recently Played Strip (auto-populated) -->
+                <div id="recentGamesSection" class="recent-games-section hidden">
+                    <span class="recent-label">⏱️ Recently Played</span>
+                    <div id="recentGamesStrip" class="recent-games-strip"></div>
+                </div>
+
+                <!-- Search / Filter Status Line -->
+                <div class="library-results-meta">
+                    <span id="libraryResultsCount">Showing 26 games</span>
+                    <span class="library-kbd-hint">Shortcuts: <kbd>/</kbd> Search · <kbd>Esc</kbd> Back · <kbd>M</kbd> Mute</span>
+                </div>
+
+                <!-- Responsive Game Cards Grid -->
+                <div id="gameCardsGrid" class="game-cards-grid"></div>
+            </div>
+
+            <!-- Active Game Play View (Compact Switcher + Active Cabinet) -->
+            <div id="arcadePlayView" class="arcade-play-view hidden">
+                <nav class="game-tabs compact-switcher" id="gameTabs" role="tablist" aria-label="Quick Game Switcher"></nav>
+
+                <!-- Games Viewport: Only the active cabinet is shown -->
+                <div class="games-viewport">
 
                 <!-- 1. Snake Cabinet -->
                 <div class="game-cabinet" id="game-snake">
                     <div class="cabinet-header">
+                        <div class="difficulty-group" id="snakeDiffGroup">
+                            <button class="diff-btn" data-diff="easy">Easy</button>
+                            <button class="diff-btn active" data-diff="medium">Medium</button>
+                            <button class="diff-btn" data-diff="hard">Hard</button>
+                        </div>
                         <div class="stats-group">
                             <span class="stat-badge"><span class="badge-label">Score</span><span id="score" class="badge-val">0</span></span>
                             <span class="stat-badge"><span class="badge-label">Best</span><span id="snakeHighScore" class="badge-val">0</span></span>
@@ -437,6 +415,11 @@
                 <!-- 9. Cyber Pong Cabinet -->
                 <div class="game-cabinet hidden" id="game-pong">
                     <div class="cabinet-header">
+                        <div class="difficulty-group" id="pongDiffGroup">
+                            <button class="diff-btn" data-diff="easy">Easy AI</button>
+                            <button class="diff-btn active" data-diff="medium">Medium AI</button>
+                            <button class="diff-btn" data-diff="hard">Hard AI</button>
+                        </div>
                         <div class="stats-group">
                             <span class="stat-badge"><span class="badge-label">Player</span><span id="pongPlayerScore" class="badge-val">0</span></span>
                             <span class="stat-badge"><span class="badge-label">AI</span><span id="pongAiScore" class="badge-val">0</span></span>
@@ -686,6 +669,271 @@
                     <div class="controls-hint">🛰️ Satellite & Physical Atlas • 360° Compass Radar • Pan/Zoom Controls • Hotkeys: S (Layer), Z (Zoom), N (Neighbors)</div>
                 </div>
 
+                <!-- 17. Nonogram (Picross) Cabinet -->
+                <div class="game-cabinet hidden" id="game-nonogram">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="nonogramSizeGroup">
+                            <button class="diff-btn active" data-size="5">5×5 Easy</button>
+                            <button class="diff-btn" data-size="7">7×7 Med</button>
+                            <button class="diff-btn" data-size="10">10×10 Hard</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Filled</span><span id="nonogramProgress" class="badge-val">0 / 0</span></span>
+                            <span class="stat-badge"><span class="badge-label">Solved</span><span id="nonogramWins" class="badge-val">0</span></span>
+                        </div>
+                        <div class="timer-badge" id="nonogramTimer">00:00</div>
+                    </div>
+                    <div class="mind-board-stage">
+                        <div id="nonogramGrid" class="nonogram-grid"></div>
+                    </div>
+                    <div class="controls-bar">
+                        <button id="nonogramMarkToggle" class="btn btn-secondary">⬛ Fill Mode</button>
+                        <button id="hintNonogram" class="btn btn-accent">💡 Hint</button>
+                        <button id="clearNonogram" class="btn btn-secondary">Clear</button>
+                        <button id="newNonogram" class="btn btn-primary">New Puzzle</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Left-click/drag to fill cells, Right-click (or toggle Mark Mode) to mark ✕. Numbers show consecutive filled blocks.</div>
+                </div>
+
+                <!-- 18. Crown Queens (N-Queens Regions) Cabinet -->
+                <div class="game-cabinet hidden" id="game-queens">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="queensSizeGroup">
+                            <button class="diff-btn active" data-size="6">6×6 Easy</button>
+                            <button class="diff-btn" data-size="7">7×7 Med</button>
+                            <button class="diff-btn" data-size="8">8×8 Hard</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Crowns</span><span id="queensPlaced" class="badge-val">0 / 6</span></span>
+                            <span class="stat-badge"><span class="badge-label">Solved</span><span id="queensWins" class="badge-val">0</span></span>
+                        </div>
+                        <div class="timer-badge" id="queensTimer">00:00</div>
+                    </div>
+                    <div class="mind-board-stage">
+                        <div id="queensGrid" class="queens-grid"></div>
+                    </div>
+                    <div class="controls-bar">
+                        <button id="undoQueens" class="btn btn-secondary">↩ Undo</button>
+                        <button id="hintQueens" class="btn btn-accent">💡 Hint</button>
+                        <button id="clearQueens" class="btn btn-secondary">Clear</button>
+                        <button id="newQueens" class="btn btn-primary">New Board</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Click to cycle Empty → ✕ → 👑. Place exactly 1 Crown per row, column &amp; color region — no two crowns may touch (not even diagonally)!</div>
+                </div>
+
+                <!-- 19. KenKen (Calcudoku) Cabinet -->
+                <div class="game-cabinet hidden" id="game-kenken">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="kenkenSizeGroup">
+                            <button class="diff-btn active" data-size="4">4×4 Easy</button>
+                            <button class="diff-btn" data-size="5">5×5 Med</button>
+                            <button class="diff-btn" data-size="6">6×6 Hard</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Solved</span><span id="kenkenWins" class="badge-val">0</span></span>
+                        </div>
+                        <div class="timer-badge" id="kenkenTimer">00:00</div>
+                    </div>
+                    <div class="mind-board-stage">
+                        <div id="kenkenGrid" class="kenken-grid"></div>
+                    </div>
+                    <div id="kenkenNumpad" class="sudoku-numpad"></div>
+                    <div class="controls-bar">
+                        <button id="checkKenken" class="btn btn-secondary">✓ Check</button>
+                        <button id="hintKenken" class="btn btn-accent">💡 Hint</button>
+                        <button id="newKenken" class="btn btn-primary">New Puzzle</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Fill every row &amp; column with 1–N (no repeats) so each bold cage satisfies its target math operation (+, −, ×, ÷).</div>
+                </div>
+
+                <!-- 20. Mastermind Codebreaker Cabinet -->
+                <div class="game-cabinet hidden" id="game-mastermind">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="mastermindDiffGroup">
+                            <button class="diff-btn active" data-len="4">4 Pegs</button>
+                            <button class="diff-btn" data-len="5">5 Pegs (Hard)</button>
+                        </div>
+                        <button id="mastermindDupToggle" class="diff-btn active" type="button">Duplicates: ON</button>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Tries</span><span id="mastermindTries" class="badge-val">0 / 10</span></span>
+                            <span class="stat-badge"><span class="badge-label">Streak</span><span id="mastermindStreak" class="badge-val">0</span></span>
+                            <span class="stat-badge"><span class="badge-label">Wins</span><span id="mastermindWins" class="badge-val">0</span></span>
+                        </div>
+                    </div>
+                    <div class="mm-secret-bar">
+                        <span class="mm-secret-label">SECRET CODE:</span>
+                        <div id="mastermindSecret" class="mm-pegs"></div>
+                    </div>
+                    <div id="mastermindBoard" class="mm-board"></div>
+                    <div id="mastermindPalette" class="mm-palette"></div>
+                    <div class="controls-bar">
+                        <button id="submitMastermind" class="btn btn-primary">✓ Submit Code</button>
+                        <button id="backMastermind" class="btn btn-secondary">⌫ Undo Peg</button>
+                        <button id="hintMastermind" class="btn btn-accent">💡 Clue</button>
+                        <button id="newMastermind" class="btn btn-secondary">New Code</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">🟢 Green dot = right color &amp; position · 🟡 Gold dot = right color, wrong position · Keys 1–6, Backspace, Enter.</div>
+                </div>
+
+                <!-- 21. Lights Out Cabinet -->
+                <div class="game-cabinet hidden" id="game-lightsout">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="lightsoutSizeGroup">
+                            <button class="diff-btn" data-size="4">4×4 Easy</button>
+                            <button class="diff-btn active" data-size="5">5×5 Med</button>
+                            <button class="diff-btn" data-size="6">6×6 Hard</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Moves</span><span id="lightsoutMoves" class="badge-val">0</span></span>
+                            <span class="stat-badge"><span class="badge-label">Par</span><span id="lightsoutPar" class="badge-val">0</span></span>
+                            <span class="stat-badge"><span class="badge-label">Solved</span><span id="lightsoutWins" class="badge-val">0</span></span>
+                        </div>
+                    </div>
+                    <div class="mind-board-stage">
+                        <div id="lightsoutGrid" class="lightsout-grid"></div>
+                    </div>
+                    <div class="controls-bar">
+                        <button id="hintLightsOut" class="btn btn-accent">💡 Optimal Hint</button>
+                        <button id="resetLightsOut" class="btn btn-secondary">↺ Reset</button>
+                        <button id="newLightsOut" class="btn btn-primary">New Puzzle</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Tapping a tile flips itself and its 4 neighbors (up/down/left/right). Switch every glowing light OFF!</div>
+                </div>
+
+                <!-- 22. Tower of Hanoi Cabinet -->
+                <div class="game-cabinet hidden" id="game-hanoi">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="hanoiDiscGroup">
+                            <button class="diff-btn" data-discs="3">3 Easy</button>
+                            <button class="diff-btn active" data-discs="4">4 Med</button>
+                            <button class="diff-btn" data-discs="5">5 Hard</button>
+                            <button class="diff-btn" data-discs="6">6 Pro</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Moves</span><span id="hanoiMoves" class="badge-val">0</span></span>
+                            <span class="stat-badge"><span class="badge-label">Optimal</span><span id="hanoiOptimal" class="badge-val">15</span></span>
+                            <span class="stat-badge"><span class="badge-label">Solved</span><span id="hanoiWins" class="badge-val">0</span></span>
+                        </div>
+                    </div>
+                    <div id="hanoiStage" class="hanoi-stage"></div>
+                    <div class="controls-bar">
+                        <button id="undoHanoi" class="btn btn-secondary">↩ Undo</button>
+                        <button id="hintHanoi" class="btn btn-accent">💡 Next Optimal Step</button>
+                        <button id="resetHanoi" class="btn btn-primary">↺ Reset Tower</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Click source peg then target peg (or press keys 1, 2, 3) to rebuild the tower on Peg C. Never put a larger disc on a smaller one!</div>
+                </div>
+
+                <!-- 23. Sliding 15-Puzzle Cabinet -->
+                <div class="game-cabinet hidden" id="game-sliding15">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="sliding15SizeGroup">
+                            <button class="diff-btn" data-size="3">3×3 Easy</button>
+                            <button class="diff-btn active" data-size="4">4×4 Med</button>
+                            <button class="diff-btn" data-size="5">5×5 Hard</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Moves</span><span id="sliding15Moves" class="badge-val">0</span></span>
+                            <span class="stat-badge"><span class="badge-label">Solved</span><span id="sliding15Wins" class="badge-val">0</span></span>
+                        </div>
+                        <div class="timer-badge" id="sliding15Timer">00:00</div>
+                    </div>
+                    <div class="mind-board-stage">
+                        <div id="sliding15Grid" class="slide15-grid"></div>
+                    </div>
+                    <div class="controls-bar">
+                        <button id="newSliding15" class="btn btn-primary">🔀 Shuffle New</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Click any tile adjacent to the blank space (or use Arrow Keys / WASD) to arrange 1→N in order. Green = in position!</div>
+                </div>
+
+                <!-- 24. Memory Matrix & Sequence Recall Cabinet -->
+                <div class="game-cabinet hidden" id="game-memorymatrix">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="memoryModeGroup">
+                            <button class="diff-btn active" data-mode="pattern">🔲 Pattern</button>
+                            <button class="diff-btn" data-mode="sequence">🎵 Sequence</button>
+                        </div>
+                        <div class="difficulty-group" id="memoryDiffGroup">
+                            <button class="diff-btn" data-diff="easy">Easy</button>
+                            <button class="diff-btn active" data-diff="medium">Medium</button>
+                            <button class="diff-btn" data-diff="hard">Hard</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Level</span><span id="memoryLevel" class="badge-val">1</span></span>
+                            <span class="stat-badge"><span class="badge-label">Best</span><span id="memoryBest" class="badge-val">1</span></span>
+                            <span class="stat-badge lives-badge"><span class="badge-label">Lives</span><span id="memoryLives" class="badge-val">❤️❤️❤️</span></span>
+                        </div>
+                    </div>
+                    <div id="memoryStatus" class="memory-status-banner">Click "Start Training" to test your working memory!</div>
+                    <div class="mind-board-stage">
+                        <div id="memoryMatrixGrid" class="mmx-grid"></div>
+                    </div>
+                    <div class="controls-bar">
+                        <button id="startMemoryMatrix" class="btn btn-primary">⚡ Start Training</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Pattern Grid: memorize all lit tiles at once. Sequence Recall: repeat the musical tile sequence in exact order!</div>
+                </div>
+
+                <!-- 25. Othello / Reversi Cabinet -->
+                <div class="game-cabinet hidden" id="game-reversi">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="reversiDiffGroup">
+                            <button class="diff-btn" data-diff="easy">Easy AI</button>
+                            <button class="diff-btn active" data-diff="medium">Medium AI</button>
+                            <button class="diff-btn" data-diff="hard">Hard AI</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">⚫ You</span><span id="reversiBlack" class="badge-val">2</span></span>
+                            <span class="stat-badge"><span class="badge-label">⚪ AI</span><span id="reversiWhite" class="badge-val">2</span></span>
+                            <span class="stat-badge"><span class="badge-label">Wins</span><span id="reversiWins" class="badge-val">0</span></span>
+                        </div>
+                        <div class="timer-badge" id="reversiStatus">⚫ Your Turn</div>
+                    </div>
+                    <div class="mind-board-stage">
+                        <div id="reversiGrid" class="reversi-grid"></div>
+                    </div>
+                    <div class="controls-bar">
+                        <button id="undoReversi" class="btn btn-secondary">↩ Undo</button>
+                        <button id="newReversi" class="btn btn-primary">New Match</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Outflank white discs between your black discs to flip them. Aim for the 4 corners!</div>
+                </div>
+
+                <!-- 26. Connect Four Cabinet -->
+                <div class="game-cabinet hidden" id="game-connect4">
+                    <div class="cabinet-header">
+                        <div class="difficulty-group" id="connect4DiffGroup">
+                            <button class="diff-btn" data-diff="easy">Easy AI</button>
+                            <button class="diff-btn active" data-diff="medium">Medium AI</button>
+                            <button class="diff-btn" data-diff="hard">Hard AI</button>
+                        </div>
+                        <div class="stats-group">
+                            <span class="stat-badge"><span class="badge-label">Wins</span><span id="connect4Wins" class="badge-val">0</span></span>
+                        </div>
+                        <div class="timer-badge" id="connect4Status">🔴 Your Turn</div>
+                    </div>
+                    <div class="mind-board-stage">
+                        <div id="connect4Grid" class="c4-grid"></div>
+                    </div>
+                    <div class="controls-bar">
+                        <button id="undoConnect4" class="btn btn-secondary">↩ Undo</button>
+                        <button id="newConnect4" class="btn btn-primary">New Match</button>
+                        <button class="btn btn-secondary cabinet-sound-btn" title="Toggle Sound (Press M)"><span class="cabinet-sound-icon">🔊</span> <span class="cabinet-sound-text">Sound: ON</span></button>
+                    </div>
+                    <div class="controls-hint">Click any column to drop your Red disc. Connect 4 horizontally, vertically, or diagonally before the Minimax AI does!</div>
+                </div>
+
+            </div>
             </div>
         </section>
     </div>
@@ -709,6 +957,49 @@
         </div>
     </div>
 
+    <!-- Universal How to Play & Strategy Guide Modal -->
+    <div id="howToPlayModal" class="celebration-overlay hidden" aria-modal="true" role="dialog" aria-labelledby="guideGameTitle">
+        <div class="guide-modal-card">
+            <div class="guide-header">
+                <div class="guide-icon-badge" id="guideGameIcon">🕹️</div>
+                <div class="guide-title-block">
+                    <span class="guide-cat-pill" id="guideGameCategory">Game Guide</span>
+                    <h2 class="guide-title" id="guideGameTitle">How to Play</h2>
+                </div>
+                <button type="button" id="closeHowToPlayBtn" class="guide-close-btn" title="Close Guide (Esc)">✕</button>
+            </div>
+
+            <div class="guide-body">
+                <div class="guide-section">
+                    <div class="guide-section-title">🎯 Objective</div>
+                    <p class="guide-goal" id="guideGoal"></p>
+                </div>
+
+                <div class="guide-section">
+                    <div class="guide-section-title">📋 Rules</div>
+                    <ul class="guide-rules-list" id="guideRules"></ul>
+                </div>
+
+                <div class="guide-section">
+                    <div class="guide-section-title">⌨️ Controls</div>
+                    <div class="guide-controls-chips" id="guideControls"></div>
+                </div>
+
+                <div class="guide-tip-box">
+                    <span class="guide-tip-icon">💡</span>
+                    <div>
+                        <span class="guide-tip-label">Pro Tip:</span>
+                        <span id="guideTip"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-actions">
+                <button type="button" id="guidePlayBtn" class="btn btn-primary guide-play-btn">✓ Got It</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Universal Toast Notification for In-Game Alerts (Replaces alert()) -->
     <div id="gameToast" class="game-toast hidden" role="status" aria-live="polite">
         <span id="gameToastIcon">ℹ️</span>
@@ -717,10 +1008,11 @@
 
     <!-- Engine Scripts -->
     <script src="quotes.js"></script>
+    <script src="games_catalog.js"></script>
     <script src="script.js"></script>
     <script src="lofi.js"></script>
 
-    <!-- 16 Arcade Games -->
+    <!-- 26 Arcade & Mind Games -->
     <script src="snake.js"></script>
     <script src="sudoku.js"></script>
     <script src="wordle_words.js"></script>
@@ -738,5 +1030,16 @@
     <script src="minesweeper.js"></script>
     <script src="pong.js"></script>
     <script src="spaceinvaders.js"></script>
+    <!-- 10 New Mind & Strategy Games -->
+    <script src="nonogram.js"></script>
+    <script src="queens.js"></script>
+    <script src="kenken.js"></script>
+    <script src="mastermind.js"></script>
+    <script src="lightsout.js"></script>
+    <script src="hanoi.js"></script>
+    <script src="sliding15.js"></script>
+    <script src="memorymatrix.js"></script>
+    <script src="reversi.js"></script>
+    <script src="connect4.js"></script>
 </body>
 </html>

@@ -194,11 +194,16 @@ class SoundController {
 
 window.sounds = new SoundController();
 
-// Global Arcade App Manager
+// Global Arcade App Manager (26-Game Discovery Hub + Cabinet Switcher)
 class ArcadeApp {
     constructor() {
-        this.activeGame = 'snake';
+        this.activeGame = 'nonogram';
         this.isArcadeOpen = false;
+        this.viewMode = 'library'; // 'library' | 'playing'
+        this.activeCategory = 'all';
+        this.searchQuery = '';
+        this.favorites = [];
+        this.recentGames = [];
         this.games = {};
     }
 
@@ -208,8 +213,65 @@ class ArcadeApp {
         this.setupBackground();
         this.setupSoundToggle();
         this.setupArcadeToggles();
-        this.setupTabs();
-        this.loadStoredTab();
+        this.setupCabinetHelpButtons();
+        this.setupLibraryControls();
+        this.setupGlobalShortcuts();
+        this.loadPreferences(() => {
+            this.renderZenQuickPlay();
+            this.renderCategoryBar();
+            this.renderLibrary();
+        });
+    }
+
+    getCatalog() {
+        return Array.isArray(window.MOMENTUM_GAMES) ? window.MOMENTUM_GAMES : [];
+    }
+
+    getCategories() {
+        return Array.isArray(window.MOMENTUM_CATEGORIES) ? window.MOMENTUM_CATEGORIES : [];
+    }
+
+    getGameMeta(id) {
+        return this.getCatalog().find(g => g.id === id) || null;
+    }
+
+    loadPreferences(done) {
+        const apply = (data) => {
+            if (data && data.lastGame) this.activeGame = data.lastGame;
+            if (data && Array.isArray(data.favoriteGames)) this.favorites = data.favoriteGames;
+            if (data && Array.isArray(data.recentGames)) this.recentGames = data.recentGames;
+            if (typeof done === 'function') done();
+        };
+
+        try {
+            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+                chrome.storage.local.get(['lastGame', 'favoriteGames', 'recentGames'], apply);
+            } else {
+                apply({
+                    lastGame: localStorage.getItem('lastGame') || 'nonogram',
+                    favoriteGames: JSON.parse(localStorage.getItem('favoriteGames') || '[]'),
+                    recentGames: JSON.parse(localStorage.getItem('recentGames') || '[]')
+                });
+            }
+        } catch (e) {
+            apply({});
+        }
+    }
+
+    savePreferences() {
+        try {
+            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+                chrome.storage.local.set({
+                    lastGame: this.activeGame,
+                    favoriteGames: this.favorites,
+                    recentGames: this.recentGames
+                });
+            } else {
+                localStorage.setItem('lastGame', this.activeGame);
+                localStorage.setItem('favoriteGames', JSON.stringify(this.favorites));
+                localStorage.setItem('recentGames', JSON.stringify(this.recentGames));
+            }
+        } catch (e) {}
     }
 
     setupClock() {
@@ -225,14 +287,12 @@ class ArcadeApp {
             const compactTimeEl = document.getElementById('compactClock');
             if (compactTimeEl) compactTimeEl.textContent = timeString;
 
-            // Date display
             const dateEl = document.getElementById('date');
             if (dateEl) {
                 const options = { weekday: 'long', month: 'long', day: 'numeric' };
                 dateEl.textContent = now.toLocaleDateString(undefined, options);
             }
 
-            // Greeting
             const greetingEl = document.getElementById('greeting');
             if (greetingEl) {
                 let greeting = 'Good evening!';
@@ -306,7 +366,6 @@ class ArcadeApp {
             });
         }
 
-        // Wire any cabinet sound toggle buttons
         document.querySelectorAll('.cabinet-sound-btn').forEach(cBtn => {
             cBtn.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -315,7 +374,6 @@ class ArcadeApp {
             });
         });
 
-        // Global hotkey: press 'M' to mute/unmute game sounds (unless typing or playing Wordle)
         window.addEventListener('keydown', (e) => {
             if (e.key === 'm' || e.key === 'M') {
                 if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -324,7 +382,7 @@ class ArcadeApp {
                 if (this.isGameActive('wordle')) {
                     const wGame = this.games['wordle'];
                     if (wGame && wGame.isPlaying && !wGame.gameOver) {
-                        return; // Let Wordle type the letter 'M'
+                        return;
                     }
                 }
                 e.preventDefault();
@@ -338,23 +396,166 @@ class ArcadeApp {
     setupArcadeToggles() {
         const openBtn = document.getElementById('openArcadeBtn');
         const closeBtn = document.getElementById('closeArcadeBtn');
-        const zenSection = document.getElementById('zenSection');
-        const arcadeHub = document.getElementById('arcadeHub');
+        const backBtn = document.getElementById('backToLibraryBtn');
+        const activeFavBtn = document.getElementById('activeGameFavBtn');
+        const closeHowToPlayBtn = document.getElementById('closeHowToPlayBtn');
+        const howToPlayModal = document.getElementById('howToPlayModal');
+        const guidePlayBtn = document.getElementById('guidePlayBtn');
 
         if (openBtn) {
-            openBtn.addEventListener('click', () => {
-                this.openArcade();
+            openBtn.addEventListener('click', () => this.openArcade('library'));
+        }
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => this.closeArcade());
+        }
+        if (backBtn) {
+            backBtn.addEventListener('click', () => this.showLibraryView());
+        }
+        if (activeFavBtn) {
+            activeFavBtn.addEventListener('click', () => {
+                if (this.activeGame) this.toggleFavorite(this.activeGame);
             });
         }
-
-        if (closeBtn) {
-            closeBtn.addEventListener('click', () => {
-                this.closeArcade();
+        if (closeHowToPlayBtn) {
+            closeHowToPlayBtn.addEventListener('click', () => this.closeHowToPlay());
+        }
+        if (howToPlayModal) {
+            howToPlayModal.addEventListener('click', (e) => {
+                if (e.target === howToPlayModal) this.closeHowToPlay();
+            });
+        }
+        if (guidePlayBtn) {
+            guidePlayBtn.addEventListener('click', () => {
+                const targetId = this.guideGameId;
+                this.closeHowToPlay();
+                if (targetId && (this.viewMode !== 'playing' || this.activeGame !== targetId)) {
+                    this.launchGame(targetId);
+                }
             });
         }
     }
 
-    openArcade() {
+    setupCabinetHelpButtons() {
+        document.querySelectorAll('.game-cabinet[id^="game-"]').forEach(cabinet => {
+            const gameId = cabinet.id.replace('game-', '');
+            const controlsBar = cabinet.querySelector('.controls-bar');
+            if (!controlsBar || controlsBar.querySelector('.cabinet-help-btn')) return;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-secondary cabinet-help-btn';
+            btn.dataset.gameGuide = gameId;
+            btn.title = 'How to Play & Strategy Tips (Press ?)';
+            btn.textContent = '❓ How to Play';
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.openHowToPlay(gameId);
+            });
+
+            const soundBtn = controlsBar.querySelector('.cabinet-sound-btn');
+            if (soundBtn) {
+                controlsBar.insertBefore(btn, soundBtn);
+            } else {
+                controlsBar.appendChild(btn);
+            }
+        });
+    }
+
+    setupLibraryControls() {
+        const searchInput = document.getElementById('gameSearchInput');
+        const clearBtn = document.getElementById('clearGameSearchBtn');
+        const surpriseBtn = document.getElementById('surpriseMeBtn');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                this.searchQuery = searchInput.value.trim();
+                if (clearBtn) clearBtn.classList.toggle('hidden', !this.searchQuery);
+                this.renderLibrary();
+            });
+        }
+
+        if (clearBtn && searchInput) {
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                this.searchQuery = '';
+                clearBtn.classList.add('hidden');
+                this.renderLibrary();
+                searchInput.focus();
+            });
+        }
+
+        if (surpriseBtn) {
+            surpriseBtn.addEventListener('click', () => {
+                const pool = this.getFilteredGames();
+                const list = pool.length > 0 ? pool : this.getCatalog();
+                if (!list.length) return;
+                const pick = list[Math.floor(Math.random() * list.length)];
+                this.launchGame(pick.id);
+                if (window.showToast) window.showToast(`Surprise Pick: ${pick.icon} ${pick.name}!`, '🎲', 2200);
+            });
+        }
+    }
+
+    setupGlobalShortcuts() {
+        window.addEventListener('keydown', (e) => {
+            if (!this.isArcadeOpen) return;
+            const tag = (e.target && e.target.tagName) || '';
+            const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
+            const isQuestion = e.key === '?' || (e.code === 'Slash' && e.shiftKey);
+
+            if (isQuestion && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                if (this.viewMode === 'playing' && this.activeGame) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const modal = document.getElementById('howToPlayModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        this.closeHowToPlay();
+                    } else {
+                        this.openHowToPlay(this.activeGame);
+                    }
+                }
+                return;
+            }
+
+            if (e.key === '/' && !e.shiftKey && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                this.closeHowToPlay();
+                if (this.viewMode !== 'library') this.showLibraryView();
+                const searchInput = document.getElementById('gameSearchInput');
+                if (searchInput) searchInput.focus();
+            } else if (e.key === 'Escape') {
+                const guideModal = document.getElementById('howToPlayModal');
+                if (guideModal && !guideModal.classList.contains('hidden')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.closeHowToPlay();
+                    return;
+                }
+                const celeb = document.getElementById('winCelebrationOverlay');
+                if (celeb && !celeb.classList.contains('hidden')) {
+                    celeb.classList.add('hidden');
+                    if (window.confetti) window.confetti.clear();
+                    return;
+                }
+                if (isTyping && e.target.id === 'gameSearchInput' && this.searchQuery) {
+                    e.target.value = '';
+                    this.searchQuery = '';
+                    const clearBtn = document.getElementById('clearGameSearchBtn');
+                    if (clearBtn) clearBtn.classList.add('hidden');
+                    this.renderLibrary();
+                    return;
+                }
+                if (this.viewMode === 'playing') {
+                    this.showLibraryView();
+                } else {
+                    this.closeArcade();
+                }
+            }
+        }, true);
+    }
+
+    openArcade(mode = 'library', gameId = null) {
         this.isArcadeOpen = true;
         const zenSection = document.getElementById('zenSection');
         const arcadeHub = document.getElementById('arcadeHub');
@@ -363,7 +564,12 @@ class ArcadeApp {
         if (arcadeHub) arcadeHub.classList.remove('hidden');
 
         window.sounds.playTone(587, 'triangle', 0.1, 0.1);
-        this.switchTab(this.activeGame);
+
+        if (mode === 'playing' && gameId) {
+            this.launchGame(gameId);
+        } else {
+            this.showLibraryView();
+        }
     }
 
     closeArcade() {
@@ -374,40 +580,370 @@ class ArcadeApp {
         if (arcadeHub) arcadeHub.classList.add('hidden');
         if (zenSection) zenSection.classList.remove('hidden');
 
-        // Pause currently active game when closing arcade
         if (this.games[this.activeGame] && typeof this.games[this.activeGame].pause === 'function') {
             this.games[this.activeGame].pause();
         }
+        this.renderZenQuickPlay();
     }
 
-    setupTabs() {
-        const tabs = document.querySelectorAll('.game-tab');
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const gameName = tab.getAttribute('data-game');
-                this.switchTab(gameName);
+    showLibraryView() {
+        // Pause active game when returning to library
+        if (this.games[this.activeGame] && typeof this.games[this.activeGame].pause === 'function') {
+            this.games[this.activeGame].pause();
+        }
+        this.viewMode = 'library';
+
+        const libView = document.getElementById('arcadeLibraryView');
+        const playView = document.getElementById('arcadePlayView');
+        const backBtn = document.getElementById('backToLibraryBtn');
+        const favBtn = document.getElementById('activeGameFavBtn');
+        const brandIcon = document.getElementById('arcadeBrandIcon');
+        const titleEl = document.getElementById('arcadeHeaderTitle');
+        const badgeEl = document.getElementById('arcadeHeaderBadge');
+
+        if (libView) libView.classList.remove('hidden');
+        if (playView) playView.classList.add('hidden');
+        if (backBtn) backBtn.classList.add('hidden');
+        if (favBtn) favBtn.classList.add('hidden');
+        if (brandIcon) brandIcon.textContent = '🕹️';
+        if (titleEl) titleEl.textContent = 'Arcade Lounge';
+        if (badgeEl) badgeEl.textContent = `${this.getCatalog().length} Games`;
+
+        this.renderCategoryBar();
+        this.renderLibrary();
+    }
+
+    launchGame(gameName) {
+        if (!this.isArcadeOpen) {
+            this.openArcade('playing', gameName);
+            return;
+        }
+
+        const libView = document.getElementById('arcadeLibraryView');
+        const playView = document.getElementById('arcadePlayView');
+        const backBtn = document.getElementById('backToLibraryBtn');
+        const favBtn = document.getElementById('activeGameFavBtn');
+
+        this.viewMode = 'playing';
+        if (libView) libView.classList.add('hidden');
+        if (playView) playView.classList.remove('hidden');
+        if (backBtn) backBtn.classList.remove('hidden');
+        if (favBtn) favBtn.classList.remove('hidden');
+
+        this.switchTab(gameName);
+    }
+
+    openHowToPlay(gameId) {
+        const meta = this.getGameMeta(gameId);
+        const guide = (window.MOMENTUM_GUIDES && window.MOMENTUM_GUIDES[gameId]) || null;
+        const modal = document.getElementById('howToPlayModal');
+        if (!modal || !meta) return;
+
+        this.guideGameId = gameId;
+
+        const iconEl = document.getElementById('guideGameIcon');
+        const titleEl = document.getElementById('guideGameTitle');
+        const catEl = document.getElementById('guideGameCategory');
+        const goalEl = document.getElementById('guideGoal');
+        const rulesEl = document.getElementById('guideRules');
+        const controlsEl = document.getElementById('guideControls');
+        const tipEl = document.getElementById('guideTip');
+        const playBtn = document.getElementById('guidePlayBtn');
+
+        if (iconEl) iconEl.textContent = meta.icon;
+        if (titleEl) titleEl.textContent = meta.name;
+        if (catEl) catEl.textContent = meta.categoryLabel;
+        if (goalEl) goalEl.textContent = guide ? guide.goal : meta.tagline;
+
+        if (rulesEl) {
+            rulesEl.innerHTML = '';
+            const rulesList = guide && Array.isArray(guide.rules) ? guide.rules : [meta.tagline];
+            rulesList.forEach(rule => {
+                const li = document.createElement('li');
+                li.textContent = rule;
+                rulesEl.appendChild(li);
             });
+        }
+
+        if (controlsEl) {
+            controlsEl.innerHTML = '';
+            const ctrlList = guide && Array.isArray(guide.controls) ? guide.controls : ['Mouse / Keyboard'];
+            ctrlList.forEach(ctrl => {
+                const chip = document.createElement('span');
+                chip.className = 'guide-control-chip';
+                chip.textContent = ctrl;
+                controlsEl.appendChild(chip);
+            });
+        }
+
+        if (tipEl) {
+            tipEl.textContent = guide && guide.tip ? guide.tip : 'Take your time and enjoy the challenge!';
+        }
+
+        if (playBtn) {
+            const alreadyPlayingThis = this.viewMode === 'playing' && this.activeGame === gameId;
+            playBtn.textContent = alreadyPlayingThis ? '✓ Got It, Back to Game' : `▶ Play ${meta.name}`;
+        }
+
+        modal.classList.remove('hidden');
+        if (window.sounds) window.sounds.playTone(540, 'sine', 0.06, 0.06);
+    }
+
+    closeHowToPlay() {
+        const modal = document.getElementById('howToPlayModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    toggleFavorite(gameId) {
+        const idx = this.favorites.indexOf(gameId);
+        if (idx === -1) {
+            this.favorites.unshift(gameId);
+            if (window.sounds) window.sounds.score();
+        } else {
+            this.favorites.splice(idx, 1);
+            if (window.sounds) window.sounds.move();
+        }
+        this.savePreferences();
+        this.updateActiveGameHeader();
+        this.renderCategoryBar();
+        this.renderLibrary();
+    }
+
+    recordRecent(gameId) {
+        this.recentGames = [gameId, ...this.recentGames.filter(id => id !== gameId)].slice(0, 6);
+        this.savePreferences();
+    }
+
+    updateActiveGameHeader() {
+        const meta = this.getGameMeta(this.activeGame);
+        if (!meta) return;
+        const brandIcon = document.getElementById('arcadeBrandIcon');
+        const titleEl = document.getElementById('arcadeHeaderTitle');
+        const badgeEl = document.getElementById('arcadeHeaderBadge');
+        const favBtn = document.getElementById('activeGameFavBtn');
+
+        if (brandIcon) brandIcon.textContent = meta.icon;
+        if (titleEl) titleEl.textContent = meta.name;
+        if (badgeEl) badgeEl.textContent = meta.categoryLabel;
+        if (favBtn) {
+            const isFav = this.favorites.includes(meta.id);
+            favBtn.textContent = isFav ? '★' : '☆';
+            favBtn.classList.toggle('is-fav', isFav);
+            favBtn.title = isFav ? 'Remove from Favorites' : 'Add to Favorites';
+        }
+    }
+
+    getFilteredGames() {
+        const all = this.getCatalog();
+        const q = this.searchQuery.toLowerCase();
+
+        return all.filter(g => {
+            if (this.activeCategory === 'favorites' && !this.favorites.includes(g.id)) return false;
+            else if (this.activeCategory === 'new' && !g.isNew) return false;
+            else if (this.activeCategory !== 'all' && this.activeCategory !== 'favorites' && this.activeCategory !== 'new' && g.category !== this.activeCategory) {
+                return false;
+            }
+
+            if (!q) return true;
+            const hay = `${g.name} ${g.tagline} ${g.categoryLabel} ${(g.tags || []).join(' ')}`.toLowerCase();
+            return q.split(/\s+/).every(token => hay.includes(token));
+        });
+    }
+
+    getCategoryCount(catId) {
+        const all = this.getCatalog();
+        if (catId === 'all') return all.length;
+        if (catId === 'favorites') return this.favorites.length;
+        if (catId === 'new') return all.filter(g => g.isNew).length;
+        return all.filter(g => g.category === catId).length;
+    }
+
+    renderCategoryBar() {
+        const bar = document.getElementById('categoryFilterBar');
+        if (!bar) return;
+        bar.innerHTML = '';
+
+        this.getCategories().forEach(cat => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cat-pill' + (this.activeCategory === cat.id ? ' active' : '');
+            const count = this.getCategoryCount(cat.id);
+            btn.innerHTML = `<span>${cat.icon}</span><span>${cat.label}</span><span class="cat-count">${count}</span>`;
+            btn.addEventListener('click', () => {
+                this.activeCategory = cat.id;
+                this.renderCategoryBar();
+                this.renderLibrary();
+                if (window.sounds) window.sounds.playTone(480, 'sine', 0.05, 0.05);
+            });
+            bar.appendChild(btn);
+        });
+    }
+
+    renderLibrary() {
+        const grid = document.getElementById('gameCardsGrid');
+        const countEl = document.getElementById('libraryResultsCount');
+        const recentSection = document.getElementById('recentGamesSection');
+        const recentStrip = document.getElementById('recentGamesStrip');
+        if (!grid) return;
+
+        // Render Recently Played strip (only when not actively filtering by search)
+        if (recentSection && recentStrip) {
+            const validRecents = this.recentGames.map(id => this.getGameMeta(id)).filter(Boolean);
+            if (validRecents.length > 0 && !this.searchQuery) {
+                recentSection.classList.remove('hidden');
+                recentStrip.innerHTML = '';
+                validRecents.slice(0, 5).forEach(g => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'recent-game-chip';
+                    chip.innerHTML = `<span>${g.icon}</span><span>${g.name}</span>`;
+                    chip.addEventListener('click', () => this.launchGame(g.id));
+                    recentStrip.appendChild(chip);
+                });
+            } else {
+                recentSection.classList.add('hidden');
+            }
+        }
+
+        const filtered = this.getFilteredGames();
+        if (countEl) {
+            countEl.textContent = this.searchQuery
+                ? `Found ${filtered.length} game${filtered.length === 1 ? '' : 's'} for "${this.searchQuery}"`
+                : `Showing ${filtered.length} game${filtered.length === 1 ? '' : 's'}`;
+        }
+
+        grid.innerHTML = '';
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="library-empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <div class="empty-title">No matching games found</div>
+                    <div class="empty-desc">Try searching for "logic", "math", "word", "ai", or clear your category filter.</div>
+                </div>
+            `;
+            return;
+        }
+
+        filtered.forEach(g => {
+            const isFav = this.favorites.includes(g.id);
+            const card = document.createElement('div');
+            card.className = 'game-discovery-card';
+            card.style.setProperty('--card-accent', g.accent || '#6366f1');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+
+            card.innerHTML = `
+                <div class="gdc-top">
+                    <div class="gdc-icon-wrap">${g.icon}</div>
+                    <div class="gdc-badges">
+                        ${g.isNew ? '<span class="gdc-new-badge">NEW</span>' : ''}
+                        <button type="button" class="gdc-info-btn" title="How to Play">ⓘ</button>
+                        <button type="button" class="gdc-fav-btn ${isFav ? 'is-fav' : ''}" title="${isFav ? 'Remove Favorite' : 'Add to Favorites'}">${isFav ? '★' : '☆'}</button>
+                    </div>
+                </div>
+                <div class="gdc-title">${g.name}</div>
+                <div class="gdc-tagline">${g.tagline}</div>
+                <div class="gdc-footer">
+                    <span class="gdc-cat-tag">${g.categoryLabel}</span>
+                    <span class="gdc-play-cta">Play →</span>
+                </div>
+            `;
+
+            const infoBtn = card.querySelector('.gdc-info-btn');
+            if (infoBtn) {
+                infoBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.openHowToPlay(g.id);
+                });
+            }
+
+            const favBtn = card.querySelector('.gdc-fav-btn');
+            if (favBtn) {
+                favBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.toggleFavorite(g.id);
+                });
+            }
+
+            card.addEventListener('click', () => this.launchGame(g.id));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.launchGame(g.id);
+                }
+            });
+
+            grid.appendChild(card);
+        });
+    }
+
+    renderQuickSwitcher() {
+        const nav = document.getElementById('gameTabs');
+        if (!nav) return;
+        const activeMeta = this.getGameMeta(this.activeGame);
+        const all = this.getCatalog();
+        // Put games from the same category first so related games are 1 click away!
+        const ordered = activeMeta
+            ? [...all.filter(g => g.category === activeMeta.category), ...all.filter(g => g.category !== activeMeta.category)]
+            : all;
+
+        nav.innerHTML = '';
+        ordered.forEach(g => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-tab' + (g.id === this.activeGame ? ' active' : '');
+            btn.dataset.game = g.id;
+            btn.setAttribute('role', 'tab');
+            btn.innerHTML = `<span class="tab-icon">${g.icon}</span><span class="tab-name">${g.name}</span>`;
+            btn.addEventListener('click', () => this.switchTab(g.id));
+            nav.appendChild(btn);
+        });
+    }
+
+    renderZenQuickPlay() {
+        const strip = document.getElementById('zenQuickPlayStrip');
+        if (!strip) return;
+        strip.innerHTML = '';
+
+        // Random Mind Game quick pill
+        const randBtn = document.createElement('button');
+        randBtn.type = 'button';
+        randBtn.className = 'zen-quick-pill accent';
+        randBtn.innerHTML = '<span>🧠</span><span>Daily Mind Pick</span>';
+        randBtn.addEventListener('click', () => {
+            const mindPool = this.getCatalog().filter(g => g.category === 'mind' || g.category === 'numbers' || g.category === 'strategy');
+            const pick = mindPool[Math.floor(Math.random() * mindPool.length)];
+            if (pick) this.openArcade('playing', pick.id);
+        });
+        strip.appendChild(randBtn);
+
+        // Top 3 recent games, or 3 featured new mind games if first visit
+        const featuredIds = this.recentGames.length > 0
+            ? this.recentGames.slice(0, 3)
+            : ['nonogram', 'queens', 'mastermind'];
+
+        featuredIds.forEach(id => {
+            const g = this.getGameMeta(id);
+            if (!g) return;
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'zen-quick-pill';
+            pill.innerHTML = `<span>${g.icon}</span><span>${g.name}</span>`;
+            pill.addEventListener('click', () => this.openArcade('playing', g.id));
+            strip.appendChild(pill);
         });
     }
 
     switchTab(gameName) {
-        // Pause previous game
         if (this.games[this.activeGame] && typeof this.games[this.activeGame].pause === 'function') {
             this.games[this.activeGame].pause();
         }
 
         this.activeGame = gameName;
+        this.recordRecent(gameName);
+        this.updateActiveGameHeader();
+        this.renderQuickSwitcher();
 
-        // Update active tab buttons
-        document.querySelectorAll('.game-tab').forEach(tab => {
-            if (tab.getAttribute('data-game') === gameName) {
-                tab.classList.add('active');
-            } else {
-                tab.classList.remove('active');
-            }
-        });
-
-        // Hide all cabinets, show chosen one
         document.querySelectorAll('.game-cabinet').forEach(cab => {
             if (cab.id === `game-${gameName}`) {
                 cab.classList.remove('hidden');
@@ -416,31 +952,7 @@ class ArcadeApp {
             }
         });
 
-        // Store preference
-        try {
-            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-                chrome.storage.local.set({ lastGame: gameName });
-            } else {
-                localStorage.setItem('lastGame', gameName);
-            }
-        } catch (e) {}
-
         window.sounds.playTone(440, 'sine', 0.06, 0.06);
-    }
-
-    loadStoredTab() {
-        try {
-            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-                chrome.storage.local.get(['lastGame'], (res) => {
-                    if (res.lastGame) {
-                        this.activeGame = res.lastGame;
-                    }
-                });
-            } else {
-                const stored = localStorage.getItem('lastGame');
-                if (stored) this.activeGame = stored;
-            }
-        } catch (e) {}
     }
 
     registerGame(name, instance) {
@@ -448,7 +960,7 @@ class ArcadeApp {
     }
 
     isGameActive(name) {
-        return this.isArcadeOpen && this.activeGame === name;
+        return this.isArcadeOpen && this.viewMode === 'playing' && this.activeGame === name;
     }
 }
 

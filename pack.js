@@ -12,12 +12,13 @@ const version = manifest.version || '1.0.0';
 const zipName = `momentum-arcade-v${version}.zip`;
 const zipPath = path.join(distDir, zipName);
 
-console.log(`Packaging Momentum Arcade v${version} (16 Games + Lo-Fi) for Chrome Web Store...`);
+console.log(`Packaging Momentum Arcade v${version} (26 Games + Discovery Hub + Lo-Fi) for Chrome Web Store...`);
 
 const filesToInclude = [
     'manifest.json',
     'index.html',
     'styles.css',
+    'games_catalog.js',
     'script.js',
     'quotes.js',
     'lofi.js',
@@ -38,6 +39,16 @@ const filesToInclude = [
     'minesweeper.js',
     'pong.js',
     'spaceinvaders.js',
+    'nonogram.js',
+    'queens.js',
+    'kenken.js',
+    'mastermind.js',
+    'lightsout.js',
+    'hanoi.js',
+    'sliding15.js',
+    'memorymatrix.js',
+    'reversi.js',
+    'connect4.js',
     'privacy_policy.html',
     'icons'
 ];

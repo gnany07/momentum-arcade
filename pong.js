@@ -32,9 +32,19 @@ class CyberPong {
         this.isPlaying = false;
         this.gameLoop = null;
         this.winningScore = 5;
+        this.difficulty = 'medium';
         this.keys = {};
 
         this.setupEventListeners();
+        document.querySelectorAll('#pongDiffGroup .diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#pongDiffGroup .diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.difficulty = btn.dataset.diff || 'medium';
+                this.ai.speed = this.difficulty === 'easy' ? 3.3 : (this.difficulty === 'hard' ? 6.1 : 4.6);
+                if (this.isPlaying) this.startGame();
+            });
+        });
         this.drawStartScreen();
 
         if (window.arcadeApp) {

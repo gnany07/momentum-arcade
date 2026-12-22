@@ -15,6 +15,7 @@ class Snake {
         this.score = 0;
         this.highScore = 0;
         this.gameLoop = null;
+        this.difficulty = 'medium';
         this.speed = 130;
         this.isPlaying = false;
         this.isPaused = false;
@@ -24,6 +25,16 @@ class Snake {
         
         const startBtn = document.getElementById('startSnake');
         if (startBtn) startBtn.addEventListener('click', () => this.startGame());
+
+        document.querySelectorAll('#snakeDiffGroup .diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#snakeDiffGroup .diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.difficulty = btn.dataset.diff || 'medium';
+                this.speed = this.difficulty === 'easy' ? 165 : (this.difficulty === 'hard' ? 85 : 130);
+                if (this.isPlaying) this.startGame();
+            });
+        });
         
         this.drawStartScreen();
 
